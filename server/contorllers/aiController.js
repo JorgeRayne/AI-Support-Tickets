@@ -24,7 +24,32 @@ async function createAiInteraction(req, res, next) {
     }
 }
 
+async function udpateAiInteraction(req, res, next){
+    try{
+        const aiTicketId = req.params.id;
+
+        const user = req.user;
+        if(!aiTicketId){
+            const error = new Error('Ticket id is required');
+            error.statusCode = 0;
+
+            throw error
+        };
+
+        if(!['accepted', 'edited', 'rejected', 'pending'].includes(req.body.status)){
+            const error = 'Please check stutus';
+            error.statusCode = 0;
+        }
+        console.log(req.body);
+
+    } catch(error) {
+
+    }
+    
+}
+
 
 export default {
-    createAiInteraction
+    createAiInteraction,
+    udpateAiInteraction
 }
