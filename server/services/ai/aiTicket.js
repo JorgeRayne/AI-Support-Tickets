@@ -18,7 +18,6 @@ async function createAnalysisTicket(ticketId, user) {
 
         throw error
     }
-    console.log('Service is clear');
 
     const ticket = await ticketService.getTicket(user, ticketId);
 
@@ -56,23 +55,21 @@ async function getAnalysisTicket(id) {
     return await AIInteraction.findById(id);
 }
 
-async function updateSuggestedResponse(id, response){
-    const aiTicket = await AIInteraction.findByIdAndUpdate( 
-        id,
-        {
-            suggestedResponse: response
-        },
-        {
-            returnDocument: 'after',
-            runValidators: true
-        }
-    );
+async function updateFeedback(id){
 
-    return aiTicket; 
+    const ticket = getAnalysisTicket(id, body);
+
+    if(!ticket){
+        const error = new Error("Ticket not found.");
+        error.statusCode = 404;
+
+        throw error
+    }
+
 }
 
 export default {
     createAnalysisTicket,
     getAnalysisTicket,
-    updateSuggestedResponse
+    updateFeedback,
 };
