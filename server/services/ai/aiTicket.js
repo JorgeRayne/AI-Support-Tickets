@@ -70,11 +70,11 @@ async function updateFeedback(id, body){
 
     const updatedAiInteraction = await AIInteraction.findByIdAndUpdate(id, 
         {
-            status: status,
-            comment: comment,
+            "feedback.status": status,
+            "feedback.comment": comment,
             reviewedBy: id, //change to authenticated user
             reviewedAt: new Date(),
-            finalResponse: finalResponse,
+            "feedback.finalResponse": finalResponse,
         },
         {
             returnDocument: 'after',
