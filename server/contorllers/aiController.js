@@ -30,7 +30,11 @@ async function udpateAiInteraction(req, res, next){
 
         const user = req.user;
 
-        const { status, comment, finalResponse} = req.body;
+        const requestBody = {
+            status: req.body.status,
+            comment: req.body.comment,
+            finalResponse: req.body.finalResponse,
+        }
 
         if(!aiTicketId){
             const error = new Error('Ticket id is required');
@@ -44,7 +48,8 @@ async function udpateAiInteraction(req, res, next){
             error.statusCode = 0;
         }
 
-        const notValid = Object.entries(body).filter(([key, value] ) => {
+
+        const notValid = Object.entries(req.body).filter(([key, value] ) => {
             return typeof value !== 'string'
         })
         if(notValid) {
@@ -52,10 +57,14 @@ async function udpateAiInteraction(req, res, next){
             error.status = 0
         }
 
-        console.log(req.body);
-        // const udpatedAiInteractionTicket = await aiTicket.updateFeedback(aiTicketId);
+        const udpatedAiInteractionTicket = await aiTicket.updateFeedback(aiTicketId, requestBody);
 
-        // return udpatedAiInteractionTicket;
+        return res.status(200).json(
+            {
+                message: 'success',
+                ticket: udpatedAiInteractionTicket,
+            }
+        );
 
     } catch(error) {
         next(error)
