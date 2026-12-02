@@ -1,4 +1,6 @@
 import aiTicket from "../services/ai/aiTicket.js";
+import validateFeedback from "../utils/statusHelper.js";
+import statusCaller from "../utils/statusHelper.js";
 
 async function createAiInteraction(req, res, next) {
     try {
@@ -52,9 +54,19 @@ async function udpateAiInteraction(req, res, next){
         const notValid = Object.entries(req.body).filter(([key, value] ) => {
             return typeof value !== 'string'
         })
-        if(notValid) {
+        
+        if(notValid.length > 0) {
             const error = new Error("Invalid Input. Please Check before submitting.");
             error.status = 0
+        }
+
+        validateFeedback(requestBody);
+
+        if(!statusChecker){
+            const error = new Error("Please ticket status.");
+            error.statusCode = 0
+
+            throw error;
         }
 
         const udpatedAiInteractionTicket = await aiTicket.updateFeedback(aiTicketId, requestBody);
