@@ -55,9 +55,9 @@ async function getAnalysisTicket(id) {
     return await AIInteraction.findById(id);
 }
 
-async function updateFeedback(id){
+async function updateFeedback(id, body){
 
-    const ticket = getAnalysisTicket(id, body);
+    const ticket = await getAnalysisTicket(id);
 
     if(!ticket){
         const error = new Error("Ticket not found.");
@@ -65,6 +65,24 @@ async function updateFeedback(id){
 
         throw error
     }
+
+    const { status, comment, finalResponse} = body;
+
+    const updatedAiInteraction = await AIInteraction.findByIdAndUpdate(id, 
+        {
+            status: status,
+            comment: comment,
+            reviewedBy: id, //change to authenticated user
+            reviewedAt: new Date(),
+            finalResponse: finalResponse,
+        },
+        {
+            returnDocument: 'after',
+            runValidators: true,
+        }
+    );
+
+    return updatedAiInteraction;
 
 }
 

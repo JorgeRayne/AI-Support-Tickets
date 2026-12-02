@@ -29,6 +29,13 @@ async function udpateAiInteraction(req, res, next){
         const aiTicketId = req.params.id;
 
         const user = req.user;
+
+        const requestBody = {
+            status: req.body.status,
+            comment: req.body.comment,
+            finalResponse: req.body.finalResponse,
+        }
+
         if(!aiTicketId){
             const error = new Error('Ticket id is required');
             error.statusCode = 0;
@@ -40,10 +47,27 @@ async function udpateAiInteraction(req, res, next){
             const error = 'Please check stutus';
             error.statusCode = 0;
         }
-        console.log(req.body);
+
+
+        const notValid = Object.entries(req.body).filter(([key, value] ) => {
+            return typeof value !== 'string'
+        })
+        if(notValid) {
+            const error = new Error("Invalid Input. Please Check before submitting.");
+            error.status = 0
+        }
+
+        const udpatedAiInteractionTicket = await aiTicket.updateFeedback(aiTicketId, requestBody);
+
+        return res.status(200).json(
+            {
+                message: 'success',
+                ticket: udpatedAiInteractionTicket,
+            }
+        );
 
     } catch(error) {
-
+        next(error)
     }
     
 }
