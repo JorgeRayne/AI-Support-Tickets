@@ -55,7 +55,7 @@ async function getAnalysisTicket(id) {
     return await AIInteraction.findById(id);
 }
 
-async function updateFeedback(id, body){
+async function updateFeedback(id, body, user){
 
     const ticket = await getAnalysisTicket(id);
 
@@ -69,12 +69,14 @@ async function updateFeedback(id, body){
     const { status, comment, finalResponse} = body;
 
     const updatedAiInteraction = await AIInteraction.findByIdAndUpdate(id, 
-        {
-            "feedback.status": status,
-            "feedback.comment": comment,
-            reviewedBy: id, //change to authenticated user
+        {   
+            feedback: {
+                status: status,
+                comment: comment,
+                finalResponse: finalResponse
+            },
+            reviewedBy: user.sub, //change to authenticated user
             reviewedAt: new Date(),
-            "feedback.finalResponse": finalResponse,
         },
         {
             returnDocument: 'after',

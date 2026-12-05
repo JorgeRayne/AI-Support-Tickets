@@ -62,14 +62,14 @@ async function udpateAiInteraction(req, res, next){
 
         validateFeedback(requestBody);
 
-        if(!statusChecker){
-            const error = new Error("Please ticket status.");
-            error.statusCode = 0
+        // if(!statusChecker){
+        //     const error = new Error("Please ticket status.");
+        //     error.statusCode = 0
 
-            throw error;
-        }
+        //     throw error;
+        // }
 
-        const udpatedAiInteractionTicket = await aiTicket.updateFeedback(aiTicketId, requestBody);
+        const udpatedAiInteractionTicket = await aiTicket.updateFeedback(aiTicketId, requestBody, user);
 
         return res.status(200).json(
             {
