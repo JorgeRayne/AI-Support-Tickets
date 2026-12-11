@@ -84,6 +84,16 @@ async function udpateAiInteraction(req, res, next){
     
 }
 
+async function aiAnalytics(req, res, next) {
+    try {
+        const status = ['pending', 'edited', 'rejected', 'accepted'];
+        
+        
+    } catch (error) {
+        
+    }
+}
+
 
 export default {
     createAiInteraction,
