@@ -70,13 +70,16 @@ async function updateFeedback(id, body, user){
 
     const updatedAiInteraction = await AIInteraction.findByIdAndUpdate(id, 
         {   
-            feedback: {
-                status: status,
-                comment: comment,
-                finalResponse: finalResponse
-            },
-            reviewedBy: user.sub, //change to authenticated user
-            reviewedAt: new Date(),
+            $set: {
+                feedback: 
+                {
+                    status: status,
+                    comment: comment,
+                    finalResponse: finalResponse
+                },
+                reviewedBy: user.sub, //change to authenticated user
+                reviewedAt: new Date(),
+            }
         },
         {
             returnDocument: 'after',
@@ -88,8 +91,21 @@ async function updateFeedback(id, body, user){
 
 }
 
+async function getStatus() {
+    const aiInteractionFeedbackStatus = AIInteraction.find().select("feedback.status");
+
+    // {
+    //     "feedback.status": {
+    //         $in: ['accepted', 'edited', 'rejected']
+    //     }
+    // }
+
+    return aiInteractionFeedbackStatus;
+}
+
 export default {
     createAnalysisTicket,
     getAnalysisTicket,
     updateFeedback,
+    getStatus,
 };
