@@ -1,4 +1,5 @@
 import aiTicket from "../services/ai/aiTicket.js";
+import checkStatus from "../utils/checkStatus.js";
 import validateFeedback from "../utils/statusHelper.js";
 import statusCaller from "../utils/statusHelper.js";
 
@@ -87,15 +88,29 @@ async function udpateAiInteraction(req, res, next){
 async function aiAnalytics(req, res, next) {
     try {
         const status = ['pending', 'edited', 'rejected', 'accepted'];
+
+        const ticketFeedback = await aiAnalyticsEvaluaion()
+
+        const statusAnalysis = status.map(status => {
+
+            const analysisResult = checkStatus(status, ticketFeedback)
+            return {
+                status: status,
+                ticketFeedbackStatus: analysisResult,
+            }
+        })
+
+        return statusAnalysis;
         
         
     } catch (error) {
-        
+        next(error);
     }
 }
 
 
 export default {
     createAiInteraction,
-    udpateAiInteraction
+    udpateAiInteraction,
+    aiAnalytics,
 }
