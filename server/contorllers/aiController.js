@@ -1,6 +1,7 @@
 import aiTicket from "../services/ai/aiTicket.js";
 import checkStatus from "../utils/checkStatus.js";
 import validateFeedback from "../utils/statusHelper.js";
+import aiAnalyticsEvaluaion from "../services/responseEvaluation.js";
 import statusCaller from "../utils/statusHelper.js";
 
 async function createAiInteraction(req, res, next) {
@@ -100,7 +101,10 @@ async function aiAnalytics(req, res, next) {
             }
         })
 
-        return statusAnalysis;
+        return res.status(200).json({
+            success: true,
+            analysis: statusAnalysis
+        });
         
         
     } catch (error) {
