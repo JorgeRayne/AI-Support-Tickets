@@ -92,18 +92,48 @@ async function aiAnalytics(req, res, next) {
 
         const ticketFeedback = await aiAnalyticsEvaluaion()
 
-        const statusAnalysis = status.map(status => {
+        // const statusAnalysis = status.map(status => { 
 
-            const analysisResult = checkStatus(status, ticketFeedback)
-            return {
-                status: status,
-                ticketFeedbackStatus: analysisResult,
-            }
-        })
+        //     const analysisResult = checkStatus(status, ticketFeedback);
+        //     const totalAiSuggestedResponse = analysisResult.length
+
+        //     return {
+        //         status: status,
+        //         ticketFeedbackStatus: analysisResult,
+        //         totalAiSuggestedResponse: totalAiSuggestedResponse,
+        //     }
+        // })
+
+        // const totalAiSuggestionResponse = statusAnalysis.map(feedback => {
+
+        //     const total = feedback.ticketFeedbackStatus.length.reduce((partialSum, a) => partialSum + a, 0);
+        //     // const percentagePerStatus = ''
+
+        //     return total
+        // })
+
+        // console.log(totalAiSuggestionResponse)
+
+        const aiSuggetedResponse = await Promise.all(
+            status.map(async status => {
+                const analysisResult = await checkStatus(status, ticketFeedback);
+
+                const statusPercentage = (analysisResult.length / ticketFeedback.length) * 100;
+
+    
+
+                return {
+                    status,
+                    totalAiSuggestedResponse: analysisResult.length,
+                    percentage: statusPercentage,
+                };
+            })
+        );
 
         return res.status(200).json({
             success: true,
-            analysis: statusAnalysis
+            aiSuggetedResponse,
+            // reponse,
         });
         
         
