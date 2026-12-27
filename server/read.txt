@@ -17,3 +17,102 @@ Admin	    Any ticket	            Allowed
 Customer	Any ticket	            Denied
 
 use of status helper (next stage of status) in aiController
+
+
+
+Problem C: You aren't handling accepted and rejected decisions correctly.
+
+Your service currently saves finalResponse directly from the request. But our plan says:
+Decision	What should be saved in feedback.finalResponse
+accepted	Copy suggestedResponse
+edited	Save the agent's edited response
+rejected	Save null
+
+
+Problem D: You're not checking whether feedback has already been submitted.
+
+An agent shouldn't accidentally overwrite a previous decision if we're following the one-review-per-interaction design.
+
+async function updateFeedback(id, body, user) {
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        const error = new Error("Invalid AI interaction ID.");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    if (!user || !["agent", "admin"].includes(user.role)) {
+        const error = new Error("You are not authorized to submit feedback.");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    const interaction = await AIInteraction.findById(id);
+
+    if (!interaction) {
+        const error = new Error("AI interaction not found.");
+        error.statusCode = 404;
+        throw error;
+    }
+
+    // Check that this user can access the ticket associated
+    // with this AI interaction.
+    // Adapt the argument order to your actual ticketService method.
+    const ticket = await ticketService.getTicket(user, interaction.ticket);
+
+    if (!ticket) {
+        const error = new Error("You are not authorized to access this ticket.");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    if (interaction.feedback.status !== "pending") {
+        const error = new Error("Feedback has already been submitted.");
+        error.statusCode = 409;
+        throw error;
+    }
+
+    const { status, comment, finalResponse } = body;
+
+    let responseToSave = null;
+
+    if (status === "accepted") {
+        responseToSave = interaction.suggestedResponse;
+    }
+
+    if (status === "edited") {
+        responseToSave = finalResponse.trim();
+    }
+
+    if (status === "rejected") {
+        responseToSave = null;
+    }
+
+    const updatedInteraction = await AIInteraction.findOneAndUpdate(
+        {
+            _id: id,
+            "feedback.status": "pending"
+        },
+        {
+            $set: {
+                "feedback.status": status,
+                "feedback.comment": comment?.trim() || "",
+                "feedback.reviewedBy": user.sub,
+                "feedback.reviewedAt": new Date(),
+                "feedback.finalResponse": responseToSave
+            }
+        },
+        {
+            new: true,
+            runValidators: true
+        }
+    );
+
+    if (!updatedInteraction) {
+        const error = new Error("Feedback has already been submitted.");
+        error.statusCode = 409;
+        throw error;
+    }
+
+    return updatedInteraction;
+}

@@ -97,7 +97,7 @@ const aiInteractionSchema = new mongoose.Schema(
 
             reviewedAt: {
                 type: Date,
-                defaul: null
+                default: null
             },
             
             finalResponse: {
