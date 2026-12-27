@@ -28,7 +28,7 @@ async function createAiInteraction(req, res, next) {
     }
 }
 
-async function udpateAiInteraction(req, res, next){
+async function updateAiInteraction(req, res, next){
     try{
         const aiTicketId = req.params.id;
 
@@ -47,29 +47,7 @@ async function udpateAiInteraction(req, res, next){
             throw error
         };
 
-        if(!['accepted', 'edited', 'rejected', 'pending'].includes(req.body.status)){
-            const error = 'Please check stutus';
-            error.statusCode = 0;
-        }
-
-
-        const notValid = Object.entries(req.body).filter(([key, value] ) => {
-            return typeof value !== 'string'
-        })
-        
-        if(notValid.length > 0) {
-            const error = new Error("Invalid Input. Please Check before submitting.");
-            error.status = 0
-        }
-
         validateFeedback(requestBody);
-
-        // if(!statusChecker){
-        //     const error = new Error("Please ticket status.");
-        //     error.statusCode = 0
-
-        //     throw error;
-        // }
 
         const udpatedAiInteractionTicket = await aiTicket.updateFeedback(aiTicketId, requestBody, user);
 
@@ -91,28 +69,6 @@ async function aiAnalytics(req, res, next) {
         const status = ['pending', 'edited', 'rejected', 'accepted'];
 
         const ticketFeedback = await aiAnalyticsEvaluaion()
-
-        // const statusAnalysis = status.map(status => { 
-
-        //     const analysisResult = checkStatus(status, ticketFeedback);
-        //     const totalAiSuggestedResponse = analysisResult.length
-
-        //     return {
-        //         status: status,
-        //         ticketFeedbackStatus: analysisResult,
-        //         totalAiSuggestedResponse: totalAiSuggestedResponse,
-        //     }
-        // })
-
-        // const totalAiSuggestionResponse = statusAnalysis.map(feedback => {
-
-        //     const total = feedback.ticketFeedbackStatus.length.reduce((partialSum, a) => partialSum + a, 0);
-        //     // const percentagePerStatus = ''
-
-        //     return total
-        // })
-
-        // console.log(totalAiSuggestionResponse)
 
         const aiSuggetedResponse = await Promise.all(
             status.map(async status => {
@@ -145,6 +101,6 @@ async function aiAnalytics(req, res, next) {
 
 export default {
     createAiInteraction,
-    udpateAiInteraction,
+    updateAiInteraction,
     aiAnalytics,
 }

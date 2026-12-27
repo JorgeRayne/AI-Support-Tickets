@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { Mongoose } from "mongoose";
 import ticketService from "../ticketService.js";
 import AIInteraction from "../../models/aiInteraction.model.js";
 import ticketAnalysisService from "./ticketAnalysisService.js";
@@ -57,29 +57,63 @@ async function getAnalysisTicket(id) {
 
 async function updateFeedback(id, body, user){
 
-    const ticket = await getAnalysisTicket(id);
+    if(Mongoose.Types.ObjectId.isValid(id)) {
+        const error = new Error("Invalid AI Interaction ID.");
+        error.statusCode = 400;
+        throw error;
+    }
 
-    if(!ticket){
-        const error = new Error("Ticket not found.");
+    const interaction = await AIInteraction.findById(id);
+
+    if(!interaction){
+        const error = new Error("AI Interaction not found.");
         error.statusCode = 404;
 
         throw error
     }
 
+    const ticket = await ticketService.getTicket(user, interaction.ticket);
+
+    if (!ticket) {
+        const error = new Error("You are not authorized to access this ticket.");
+        error.statusCode = 403;
+        throw error;
+    }
+
+    if(interaction.feedback.status !== "pending") {
+        const error = new Error("Feedback has already been submitted.");
+        error.statusCode = 409;
+        throw error;
+    }
+
+    
     const { status, comment, finalResponse} = body;
 
-    const updatedAiInteraction = await AIInteraction.findByIdAndUpdate(id, 
+    let responseToSave = null;
+
+    if (status === "accepted") {
+        responseToSave = interaction.suggestedResponse;
+    }
+
+    if (status === "edited") {
+        responseToSave = finalResponse.trim();
+    }
+
+    if (status === "rejected") {
+        responseToSave = null;
+    }
+
+    const updatedInteraction = await AIInteraction.findByIdAndUpdate(
+        {
+            id,
+            "feedback.status" : "pending",
+        }, 
         {   
-            $set: {
-                feedback: 
-                {
-                    status: status,
-                    comment: comment,
-                    finalResponse: finalResponse
-                },
-                reviewedBy: user.sub, //change to authenticated user
-                reviewedAt: new Date(),
-            }
+            "feedback.status": status,
+            "feedback.comment": comment,
+            "feedback.reviewedBy": user.sub,
+            "feedback.reviewedAt": new Date(),
+            "feedback.finalResponse": responseToSave
         },
         {
             returnDocument: 'after',
@@ -87,7 +121,13 @@ async function updateFeedback(id, body, user){
         }
     );
 
-    return updatedAiInteraction;
+    if (!updatedInteraction) {
+        const error = new Error("Feedback has already been submitted.");
+        error.statusCode = 409;
+        throw error;
+    }
+
+    return updatedInteraction;
 
 }
 
