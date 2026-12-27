@@ -1,6 +1,12 @@
 const allowedStatuses = ["accepted", "edited", "rejected"];
 
 function validateFeedback(body) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+        const error = new Error("Invalid request body.");
+        error.statusCode = 400;
+        throw error;
+    }
+
     const { status, comment, finalResponse } = body;
 
     if (!allowedStatuses.includes(status)) {
